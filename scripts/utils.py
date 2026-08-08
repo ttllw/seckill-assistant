@@ -160,6 +160,8 @@ def create_browser_context(
     """
     使用持久化 profile 创建 Chromium BrowserContext。
     profile_dir 相对于 project_root。
+    支持使用系统浏览器通道（channel）或自定义可执行路径（executable_path），
+    避免必须下载 Playwright 自带 Chromium。
     """
     logger = logging.getLogger("seckill.utils")
 
@@ -170,11 +172,14 @@ def create_browser_context(
     user_agent = browser_cfg.get("user_agent", "")
     headless = browser_cfg.get("headless", False)
     slow_mo = browser_cfg.get("slow_mo", 50)
+    channel = browser_cfg.get("channel", "")
+    executable_path = browser_cfg.get("executable_path", "")
 
     logger.info("使用持久化 Profile：%s", profile_dir)
-    logger.info("headless=%s, slow_mo=%s", headless, slow_mo)
+    logger.info("headless=%s, slow_mo=%s, channel=%s",
+                headless, slow_mo, channel or "默认 Chromium")
 
-    context = playwright.chromium.launch_persistent_context(
+    launch_kwargs: dict[str, Any] = dict(
         user_data_dir=str(profile_dir),
         headless=headless,
         slow_mo=slow_mo,
@@ -187,6 +192,12 @@ def create_browser_context(
         ],
         ignore_default_args=["--enable-automation"],
     )
+    if channel:
+        launch_kwargs["channel"] = channel
+    if executable_path:
+        launch_kwargs["executable_path"] = executable_path
+
+    context = playwright.chromium.launch_persistent_context(**launch_kwargs)
 
     # 注入反检测脚本
     context.add_init_script("""

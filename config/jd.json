@@ -67,7 +67,10 @@
     "viewport": {"width": 1280, "height": 800},
     "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "timeout_ms": 15000,
-    "navigation_timeout_ms": 30000
+    "navigation_timeout_ms": 30000,
+    "_channel_comment": "channel 可选：msedge / chrome / chromium。留空则用 Playwright 自带 Chromium。Windows 推荐 msedge，无需额外下载浏览器。",
+    "channel": "msedge",
+    "executable_path": ""
   },
 
   "logging": {
